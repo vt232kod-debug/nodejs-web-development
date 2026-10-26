@@ -1,0 +1,14 @@
+{
+  "name": "lab1-async-typescript",
+  "version": "1.0.0",
+  "description": "Лабораторна робота №1 — Асинхронна обробка даних у TypeScript",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
