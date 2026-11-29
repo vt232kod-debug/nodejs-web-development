@@ -1,0 +1,32 @@
+# Залежності та артефакти збірки — встановлюються й збираються в образі
+node_modules
+dist
+coverage
+
+# Системні файли репозиторію та редакторів
+.git
+.gitignore
+.gitlab-ci.yml
+.idea
+.vscode
+.DS_Store
+*.log
+
+# Секрети
+.env
+.env.*
+!.env.example
+
+# Файли конфігурації Docker
+Dockerfile
+.dockerignore
+compose.yaml
+
+# Непотрібне під час виконання
+tests
+jest.config.js
+REPORT.md
+.npm
+.cache
+.clever.json
+.gitlab-ci.yml

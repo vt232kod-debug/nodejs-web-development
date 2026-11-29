@@ -1,0 +1,84 @@
+stages:
+  - build
+  - test
+  - deploy
+
+default:
+  image: node:24
+  # Задача може впасти через збій раннера, а не через код — такі випадки
+  # GitLab перезапускає сам
+  retry:
+    max: 2
+    when: runner_system_failure
+
+workflow:
+  # Якщо в гілку надійшов новий коміт, старий конвеєр скасовується
+  auto_cancel:
+    on_new_commit: interruptible
+
+variables:
+  # Кеш npm і бінарник mongod для mongodb-memory-server — усередині проєкту,
+  # інакше GitLab не зможе їх закешувати
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  MONGOMS_DOWNLOAD_DIR: "$CI_PROJECT_DIR/.cache/mongodb-binaries"
+
+# Кеш залежностей між задачами; ключ змінюється разом з package-lock.json
+.node_cache: &node_cache
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - node_modules/
+    - .npm/
+
+build:
+  stage: build
+  interruptible: true
+  cache:
+    <<: *node_cache
+  script:
+    - npm ci --prefer-offline --no-audit
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 day
+
+test:
+  stage: test
+  interruptible: true
+  cache:
+    # Кеш залежностей лише читаємо: записала його задача build
+    - <<: *node_cache
+      policy: pull
+    - key: mongodb-binaries
+      paths:
+        - .cache/mongodb-binaries/
+  script:
+    # Падає, якщо покриття нижче порогу з coverageThreshold у jest.config.js
+    - npm ci --prefer-offline --no-audit
+    - npm run test:ci
+  coverage: '/All files\s*\|\s*([\d.]+)/'
+  artifacts:
+    when: always
+    paths:
+      - coverage/
+    expire_in: 7 days
+
+deploy:
+  stage: deploy
+  image:
+    name: clevercloud/clever-tools
+    entrypoint: [""]
+  variables:
+    # clever deploy пушить у git-репозиторій платформи, тому потрібна
+    # повна історія, а не типовий для CI shallow clone
+    GIT_DEPTH: 0
+  # CLEVER_TOKEN і CLEVER_SECRET беруться з Settings → CI/CD → Variables
+  # (Protected + Masked) — у репозиторії їх немає
+  script:
+    - clever deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  environment:
+    name: production
