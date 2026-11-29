@@ -10,5 +10,6 @@
 | [lab4](../../tree/lab4) | MongoDB та Mongoose: міграція REST API на базу даних |
 | [lab5](../../tree/lab5) | Docker: контейнеризація REST API |
 | [lab6](../../tree/lab6) | CI/CD: GitLab CI та деплой на Clever Cloud |
+| [lab7](../../tree/lab7) | Автентифікація та авторизація: bcryptjs, JWT у httpOnly cookies, власник запису |
 
 Звіт до кожної роботи знаходиться у файлі `REPORT.md` відповідної гілки.
