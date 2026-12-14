@@ -94,3 +94,36 @@ jobs:
       - name: Зупинка стенду
         if: always()
         run: docker compose down -v
+
+  # Деплой лише після зелених build → test → docker і лише з гілки lab6
+  # (у цьому репозиторії кожна лаба в окремій гілці, для лаб. 6 вона виконує роль main)
+  deploy:
+    name: Деплой на Clever Cloud
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/lab6'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://kaminskyi-vt232-api.cleverapps.io/health
+    steps:
+      # clever deploy пушить у git-репозиторій платформи, тому потрібна повна історія
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Встановлення clever-tools
+        run: npm install -g clever-tools
+
+      # CLEVER_TOKEN і CLEVER_SECRET зберігаються в Settings → Secrets and variables → Actions
+      - name: clever deploy
+        env:
+          CLEVER_TOKEN: ${{ secrets.CLEVER_TOKEN }}
+          CLEVER_SECRET: ${{ secrets.CLEVER_SECRET }}
+        run: clever deploy
+
+      - name: Перевірка продакшн /health
+        run: curl -fsS https://kaminskyi-vt232-api.cleverapps.io/health
