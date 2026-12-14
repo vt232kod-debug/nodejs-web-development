@@ -6,11 +6,21 @@
 
 ```
 lab1/
+├── .github/workflows/ci.yml # CI: збірка та запуск у GitHub Actions
 ├── src/
 │   ├── async-functions.ts   # усі функції (експортуються з одного файлу)
 │   └── main.ts              # CLI-програма для тестування
 ├── tsconfig.json
 └── package.json
+```
+
+## Середовище
+
+```
+$ node --version
+v26.0.0
+$ npm --version
+11.12.1
 ```
 
 ## Запуск
@@ -61,7 +71,7 @@ node dist/main.js    # запускає тестову програму
 - Кожна партія обробляється через `await processor(batch)` — наступна
   партія не починається, доки не завершиться попередня (на відміну від
   `Promise.all`, який запустив би все одразу).
-- Прогрес логуються: `Обробка партії ${n}/${total}...`.
+- Прогрес логується: `Обробка партії ${n}/${total}...`.
 - Результати всіх партій збираються в один масив і повертаються.
 
 ### `raceWithTimeout(promise, timeoutMs): Promise<unknown>`
@@ -100,3 +110,10 @@ Timeout: Operation timed out after 100ms
 Вивід підтверджує: паралельне завантаження 5 профілів зайняло ~129 мс
 (а не ~500 мс послідовно), retry спрацював з другої спроби, партії
 оброблялися послідовно, таймаут коректно перервав повільну операцію.
+
+## Перевірка в CI (GitHub Actions)
+
+`.github/workflows/ci.yml` на кожен пуш виконує `npm ci`, `npm run build` і
+`npm start` на Node.js 24 на раннері GitHub, тобто перевіряє, що проєкт
+збирається з нуля і програма виконується без помилок. Запуски:
+https://github.com/vt232kod-debug/nodejs-web-development/actions?query=branch%3Alab1
