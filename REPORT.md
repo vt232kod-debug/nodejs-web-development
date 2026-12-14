@@ -19,7 +19,7 @@ lab3/
 │   │   └── errors.ts             # AppError, NotFoundError
 │   ├── app.ts                    # конфігурація Express (без listen)
 │   └── server.ts                 # запуск сервера (listen)
-├── tests/game.test.ts            # 22 інтеграційні тести (Supertest)
+├── tests/game.test.ts            # 24 інтеграційні тести (Supertest)
 ├── tsconfig.json
 ├── jest.config.js
 └── package.json
@@ -86,6 +86,7 @@ npm run test:coverage    # тести з покриттям
 - `errorHandler` (4 параметри, реєструється останнім) розрізняє:
   `ZodError` → 400 з масивом `issues` (поле + повідомлення);
   `AppError`/`NotFoundError` → власний статус (404);
+  невалідний JSON у тілі запиту (помилка `express.json()`) → 400;
   решта → 500.
 
 ## Завдання 5 — app.ts та server.ts
@@ -96,14 +97,14 @@ Supertest працює з app напряму. `server.ts` імпортує app �
 
 ## Завдання 6 — Інтеграційні тести
 
-22 тести Supertest, `beforeEach` скидає сховище (`resetGames()`):
+24 тести Supertest, `beforeEach` скидає сховище (`resetGames()`):
 
 - POST: створення (201, серверні поля), відсутні поля (400 + issues),
-  невалідний enum (400), число поза діапазоном (400);
+  невалідний JSON (400, а не 500), невалідний enum (400), число поза діапазоном (400);
 - GET списку: порожнє сховище, всі записи;
 - GET за id: успіх, 404;
-- PATCH: часткове оновлення (незмінені поля збережено, `updatedAt`
-  оновлено), невалідні дані (400), 404;
+- PATCH: часткове оновлення (незмінені поля збережено, `createdAt` не змінюється,
+  `updatedAt` стає строго пізнішим за попередній), невалідні дані (400), 404;
 - DELETE: 204 без тіла + подальший GET дає 404; 404 для неіснуючого id;
 - перевіряються статус-коди, структура відповіді та заголовок
   `Content-Type: application/json`.
@@ -116,7 +117,8 @@ Supertest працює з app напряму. `server.ts` імпортує app �
 - `?players=6` — ігри, що підтримують 6 гравців (`minPlayers ≤ 6 ≤ maxPlayers`);
 - `?search=cat` — пошук за підрядком назви без урахування регістру.
 
-Тести: кожен параметр окремо, комбінація (`players=4&difficulty=medium`),
+Тести: кожен параметр окремо, комбінації (`players=4&difficulty=medium` та всі три
+параметри разом),
 порожній результат, невалідні значення (400).
 
 **Додатковий маршрут предметної області:** `GET /api/games/quick` —
@@ -127,7 +129,7 @@ Supertest працює з app напряму. `server.ts` імпортує app �
 
 ```
 Test Suites: 1 passed, 1 total
-Tests:       22 passed, 22 total
+Tests:       24 passed, 24 total
 ```
 
 Ручна перевірка через curl: `POST` повертає 201 зі згенерованим `id`,

@@ -62,6 +62,16 @@ describe('POST /api/games', () => {
     expect(res.body.issues.length).toBeGreaterThan(0);
   });
 
+  it('returns 400 (not 500) for a malformed JSON body', async () => {
+    const res = await request(app)
+      .post('/api/games')
+      .set('Content-Type', 'application/json')
+      .send('{"title":')
+      .expect(400);
+
+    expect(res.body.error).toBe('Invalid JSON body');
+  });
+
   it('returns 400 for an invalid difficulty value', async () => {
     const res = await request(app)
       .post('/api/games')
@@ -111,6 +121,10 @@ describe('GET /api/games/:id', () => {
 describe('PATCH /api/games/:id', () => {
   it('partially updates a game and refreshes updatedAt', async () => {
     const id = await createGame(catan);
+    const before = await request(app).get(`/api/games/${id}`).expect(200);
+
+    // Невелика пауза, щоб нова мітка часу гарантовано відрізнялась від старої
+    await new Promise((resolve) => setTimeout(resolve, 10));
 
     const res = await request(app)
       .patch(`/api/games/${id}`)
@@ -120,8 +134,9 @@ describe('PATCH /api/games/:id', () => {
     expect(res.body.title).toBe('Catan: Seafarers');
     expect(res.body.maxPlayers).toBe(6);
     expect(res.body.minPlayers).toBe(3); // незмінене поле збережено
-    expect(new Date(res.body.updatedAt).getTime()).toBeGreaterThanOrEqual(
-      new Date(res.body.createdAt).getTime()
+    expect(res.body.createdAt).toBe(before.body.createdAt);
+    expect(new Date(res.body.updatedAt).getTime()).toBeGreaterThan(
+      new Date(before.body.updatedAt).getTime()
     );
   });
 
@@ -190,6 +205,15 @@ describe('GET /api/games — фільтрація через query-параме�
   it('combines several filters', async () => {
     const res = await request(app)
       .get('/api/games?players=4&difficulty=medium')
+      .expect(200);
+
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].title).toBe('Catan');
+  });
+
+  it('combines all three filters at once', async () => {
+    const res = await request(app)
+      .get('/api/games?players=4&difficulty=medium&search=cat')
       .expect(200);
 
     expect(res.body).toHaveLength(1);
