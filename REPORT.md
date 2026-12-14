@@ -129,6 +129,7 @@ npm run test:coverage    # покриття 100%
 | `CastError` (невалідний ObjectId) | 400 | `{ error: 'Invalid value for field _id', value: '...' }` |
 | `mongoose.Error.ValidationError` | 400 | `{ error: 'Document validation failed', issues: [...] }` |
 | duplicate key (`MongoServerError` 11000) | 409 | `{ error: '...', fields: { title: 'Catan' } }` |
+| невалідний JSON у тілі запиту (помилка `express.json()`) | 400 | `{ error: 'Invalid JSON body' }` |
 | `AppError` / `NotFoundError` | власний статус | `{ error: '...' }` |
 | решта | 500 | `{ error: 'Internal server error' }` |
 
