@@ -1,0 +1,12 @@
+{
+  "apps": [
+    {
+      "app_id": "app_c1d15436-4889-4044-a1d6-fb13916d66ec",
+      "org_id": "user_50b17a65-6e0a-4c08-aed0-5d65e8973cdd",
+      "deploy_url": "https://push-n3-par-clevercloud-customers.services.clever-cloud.com/app_c1d15436-4889-4044-a1d6-fb13916d66ec.git",
+      "git_ssh_url": "git+ssh://git@push-n3-par-clevercloud-customers.services.clever-cloud.com/app_c1d15436-4889-4044-a1d6-fb13916d66ec.git",
+      "name": "boardgames-api",
+      "alias": "boardgames-api"
+    }
+  ]
+}
