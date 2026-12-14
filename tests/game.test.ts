@@ -62,6 +62,16 @@ describe('POST /api/games', () => {
     expect(res.body.playersRange).toBe('3–4');
   });
 
+  it('returns 400 (not 500) for a malformed JSON body', async () => {
+    const res = await request(app)
+      .post('/api/games')
+      .set('Content-Type', 'application/json')
+      .send('{"title":')
+      .expect(400);
+
+    expect(res.body.error).toBe('Invalid JSON body');
+  });
+
   it('stores the document in MongoDB', async () => {
     const id = await createGame(catan);
 

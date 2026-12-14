@@ -14,7 +14,8 @@ function isDuplicateKeyError(
  * Єдине місце обробки помилок (middleware з 4 параметрами, реєструється останнім).
  * Розрізняє помилки валідації Zod (400), специфічні помилки Mongoose
  * (CastError → 400, ValidationError → 400, duplicate key → 409),
- * помилки застосунку з власним статусом та решту (500).
+ * помилки застосунку з власним статусом, невалідний JSON у тілі (400)
+ * та решту (500).
  */
 export function errorHandler(
   err: Error,
@@ -64,6 +65,12 @@ export function errorHandler(
 
   if (err instanceof AppError) {
     res.status(err.status).json({ error: err.message });
+    return;
+  }
+
+  // express.json() не зміг розібрати тіло запиту: це помилка клієнта, а не сервера
+  if (err instanceof SyntaxError && 'type' in err && err.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'Invalid JSON body' });
     return;
   }
 
