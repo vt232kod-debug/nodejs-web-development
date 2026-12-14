@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Збірка
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Встановлення залежностей
+        run: npm ci
+
+      - name: Компіляція TypeScript
+        run: npm run build
+
+  test:
+    name: Тести та покриття
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Бінарник mongod для mongodb-memory-server кешується між запусками
+      - name: Кеш бінарника MongoDB
+        uses: actions/cache@v6
+        with:
+          path: /home/runner/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Встановлення залежностей
+        run: npm ci
+
+      - name: Jest з покриттям
+        run: npm run test:ci | tee coverage.txt
+
+      - name: Покриття у підсумку запуску
+        if: always()
+        run: |
+          echo '### Покриття коду тестами' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat coverage.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Звіт покриття (артефакт)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
+  docker:
+    name: Docker-образ і compose
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Збірка та запуск стенду (app + mongo)
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Перевірка /health
+        run: curl -fsS http://127.0.0.1:3000/health
+
+      - name: Перевірка CRUD (POST + GET)
+        run: |
+          curl -fsS -X POST http://127.0.0.1:3000/api/games \
+            -H "Content-Type: application/json" \
+            -d '{"title":"Carcassonne","minPlayers":2,"maxPlayers":5,"playTimeMinutes":45,"difficulty":"easy"}'
+          echo
+          curl -fsS http://127.0.0.1:3000/api/games
+
+      - name: Логи контейнерів
+        if: always()
+        run: docker compose logs
+
+      - name: Зупинка стенду
+        if: always()
+        run: docker compose down -v
