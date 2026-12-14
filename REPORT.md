@@ -138,6 +138,31 @@ mongo     Up 11 seconds (healthy)
 
 ```
 Test Suites: 4 passed, 4 total
-Tests:       70 passed, 70 total   (67 з лаб. 4 + 3 для /health)
+Tests:       71 passed, 71 total   (68 з лаб. 4 + 3 для /health)
 All files    |     100 |     100 |     100 |     100 |
+```
+
+## Перевірка в CI (GitHub Actions)
+
+`.github/workflows/ci.yml` на кожен пуш збирає проєкт, запускає тести і
+розгортає весь стенд у Docker на раннері GitHub. Задача «Docker-образ і
+compose» виконує `docker compose up -d --build --wait` (чекає, доки обидва
+контейнери стануть `healthy`), потім надсилає запити до застосунку і зупиняє
+стенд із видаленням volume.
+
+Вивід із запуску [49372080745](https://github.com/vt232kod-debug/nodejs-web-development/actions/runs/49372080745):
+
+```
+Volume nodejs-web-development_mongo-data Created
+Container nodejs-web-development-mongo-1 Healthy
+Container nodejs-web-development-app-1 Healthy
+
+$ curl -fsS http://127.0.0.1:3000/health
+{"status":"ok","database":"connected","version":"1.0.0","uptime":6}
+
+$ curl -fsS -X POST http://127.0.0.1:3000/api/games -H "Content-Type: application/json" -d '{"title":"Carcassonne", ...}'
+{"title":"Carcassonne","minPlayers":2,"maxPlayers":5,"playTimeMinutes":45,"difficulty":"easy", ... ,"id":"6b2042bdb5b5031f26249552"}
+
+$ curl -fsS http://127.0.0.1:3000/api/games
+{"data":[{"title":"Carcassonne", ... }],"pagination":{"page":1,"limit":10,"total":1,"totalPages":1}}
 ```
