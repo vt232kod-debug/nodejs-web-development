@@ -22,7 +22,7 @@ lab4/
 │   └── server.ts                 # підключення до БД → listen → graceful shutdown
 ├── tests/
 │   ├── setup.ts                  # mongodb-memory-server: start/stop/clear
-│   ├── game.model.test.ts        # 24 unit-тести моделі
+│   ├── game.model.test.ts        # 25 unit-тестів моделі
 │   ├── game.test.ts              # 40 інтеграційних тестів API
 │   └── database.test.ts          # 3 тести модуля підключення
 ├── .env.example                  # шаблон змінних (без паролів)
@@ -37,7 +37,7 @@ lab4/
 npm install
 cp .env.example .env     # вписати власний рядок підключення MongoDB Atlas
 npm run dev              # сервер на http://localhost:3000
-npm test                 # 67 тестів (працюють на MongoDB у пам'яті, Atlas не потрібен)
+npm test                 # 68 тестів (працюють на MongoDB у пам'яті, Atlas не потрібен)
 npm run test:coverage    # покриття 100%
 ```
 
@@ -171,19 +171,19 @@ GET /api/games?difficulty=easy&players=4&search=cat&sort=-createdAt&page=1&limit
 
 | Файл | Тестів | Що перевіряється |
 |---|---|---|
-| `game.model.test.ts` | 24 | timestamps, `trim`, дефолт `difficulty`, `required`, межі, кастомний валідатор, віртуальне поле (у тому числі що його немає в базі), `toJSON`, унікальний індекс |
-| `game.test.ts` | 40 | усі маршрути, фільтри та їх комбінації, сортування, пагінація, 400 для невалідного ObjectId, 404 для неіснуючого, 409 на дублікат при створенні та оновленні, 500 на неочікувану помилку |
+| `game.model.test.ts` | 25 | timestamps, `trim`, дефолт `difficulty`, `required`, межі, кастомний валідатор, віртуальне поле (у тому числі що його немає в базі), `toJSON`, унікальний індекс |
+| `game.test.ts` | 40 | усі маршрути, фільтри та їх комбінації, сортування, пагінація, 400 для невалідного ObjectId і невалідного JSON у тілі запиту, 404 для неіснуючого, 409 на дублікат при створенні та оновленні, 500 на неочікувану помилку |
 | `database.test.ts` | 3 | відсутній `MONGODB_URI`, читання змінної середовища, обробники подій |
 
 ```
 Test Suites: 3 passed, 3 total
-Tests:       67 passed, 67 total
+Tests:       68 passed, 68 total
 
 File              | % Stmts | % Branch | % Funcs | % Lines |
 All files         |     100 |     100 |     100 |     100 |
 ```
 
-У лаб. 3 було 22 тести — фінальна кількість не менша.
+У лаб. 3 було 24 тести — фінальна кількість не менша.
 
 ## Примітка про версію Mongoose
 
